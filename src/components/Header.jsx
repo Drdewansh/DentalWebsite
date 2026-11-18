@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Phone, Calendar, Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
+import { Phone, Calendar, Menu, X, ChevronDown } from 'lucide-react';
 import { servicesNavList } from '../data/treatmentsData';
 
-export default function Header({ onNavigateHome, onSelectService, onOpenOffer, activePage = 'home' }) {
+export default function Header({ onNavigateHome, onSelectService, activePage = 'home' }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [showBanner, setShowBanner] = useState(true);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
   const dropdownTimeoutRef = useRef(null);
@@ -83,7 +82,7 @@ export default function Header({ onNavigateHome, onSelectService, onOpenOffer, a
 
     const targetElement = document.querySelector(link.href);
     if (targetElement) {
-      const headerOffset = showBanner ? 125 : 95;
+      const headerOffset = 95;
       const elementPosition = targetElement.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -94,64 +93,9 @@ export default function Header({ onNavigateHome, onSelectService, onOpenOffer, a
     }
   };
 
-  const handleTriggerOffer = () => {
-    if (onOpenOffer) {
-      onOpenOffer();
-    } else {
-      window.dispatchEvent(new CustomEvent('openOfferModal'));
-    }
-  };
-
   return (
-    <div className={`site-header-wrapper ${isScrolled ? 'scrolled' : ''} ${showBanner ? 'has-ribbon' : 'no-ribbon'}`}>
-      {/* Top Festive Announcement Ribbon - Kept Above Header */}
-      {showBanner && (
-        <aside 
-          className="top-festive-ribbon"
-          onClick={handleTriggerOffer}
-          role="region"
-          aria-label="Festive Promotion Announcement"
-        >
-          <div className="container festive-ribbon-container">
-            <div className="festive-ribbon-left">
-              <span className="ribbon-diya" aria-hidden="true">🪔</span>
-              <span className="ribbon-badge">FESTIVE OFFER</span>
-              <span className="ribbon-text">
-                <strong>Flat 30% Off</strong> on Teeth Whitening & Cleaning!
-              </span>
-              <span className="ribbon-tag-sub">Limited Time</span>
-            </div>
-
-            <div className="festive-ribbon-actions">
-              <button 
-                type="button" 
-                className="ribbon-cta-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleTriggerOffer();
-                }}
-              >
-                <span>View Offer & Book</span>
-                <ArrowRight size={13} />
-              </button>
-              <button
-                type="button"
-                className="ribbon-close-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowBanner(false);
-                }}
-                aria-label="Dismiss banner"
-                title="Dismiss banner"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-
-      {/* Main Navigation Header - Clean Header without 30% link */}
+    <div className={`site-header-wrapper ${isScrolled ? 'scrolled' : ''}`}>
+      {/* Main Navigation Header */}
       <header className={`site-header ${isScrolled ? 'scrolled' : ''}`}>
         <div className="container header-container">
           {/* Mobile Hamburger Button - Prominently on LEFT SIDE */}

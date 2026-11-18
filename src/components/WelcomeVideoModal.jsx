@@ -63,7 +63,6 @@ export default function WelcomeVideoModal({ onClose }) {
     if (onClose) {
       onClose();
     }
-    window.dispatchEvent(new CustomEvent('welcomeModalClosed'));
   };
 
   const togglePlay = (e) => {

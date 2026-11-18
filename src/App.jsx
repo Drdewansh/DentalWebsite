@@ -17,7 +17,6 @@ import GalleryPage from './components/GalleryPage';
 import TestimonialsPage from './components/TestimonialsPage';
 import ContactPage from './components/ContactPage';
 import WelcomeVideoModal from './components/WelcomeVideoModal';
-import DiwaliOfferModal from './components/DiwaliOfferModal';
 import { treatmentsData } from './data/treatmentsData';
 
 export default function App() {
@@ -199,34 +198,12 @@ export default function App() {
     }, 80);
   };
 
-  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
-
-  const handleWelcomeClose = () => {
-    setTimeout(() => {
-      setIsOfferModalOpen(true);
-    }, 200);
-  };
-
-  const handleOpenOffer = () => {
-    setIsOfferModalOpen(true);
-  };
-
-  const handleCloseOffer = () => {
-    setIsOfferModalOpen(false);
-  };
-
   return (
     <>
-      <WelcomeVideoModal onClose={handleWelcomeClose} />
-      <DiwaliOfferModal 
-        isOpen={isOfferModalOpen} 
-        onClose={handleCloseOffer} 
-        onOpenOffer={handleOpenOffer} 
-      />
+      <WelcomeVideoModal />
       <Header 
         onNavigateHome={handleNavigateHome} 
         onSelectService={handleSelectService}
-        onOpenOffer={handleOpenOffer}
         activePage={currentPage} 
       />
       
