@@ -27,16 +27,17 @@ async function request(path, options = {}) {
   });
 
   const contentType = response.headers.get('content-type') || '';
-  const data = contentType.includes('application/json')
-    ? await response.json().catch(() => ({}))
-    : {};
-  if (!response.ok) {
+  if (!contentType.includes('application/json')) {
     const error = new Error(
-      data.error ||
-        (!contentType.includes('application/json')
-          ? `Backend API not reachable on expected server (HTTP ${response.status}). Run "npm run dev:all".`
-          : `Request failed (${response.status})`)
+      `Server returned "${contentType || 'non-JSON'}" instead of API JSON (HTTP ${response.status}). Make sure Render Start Command is set to "npm start" (node server/index.js), not a static/preview server.`
     );
+    error.status = response.status;
+    throw error;
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || `Request failed (${response.status})`);
     error.status = response.status;
     throw error;
   }

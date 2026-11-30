@@ -22,6 +22,13 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Never cache API JSON responses (prevents 304 stale reads on admin/public endpoints)
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Pragma', 'no-cache');
+  next();
+});
+
 if (fs.existsSync(PUBLIC_UPLOADS_DIR)) {
   app.use('/uploads', express.static(PUBLIC_UPLOADS_DIR));
 }
