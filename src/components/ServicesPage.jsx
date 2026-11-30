@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ArrowLeft, ChevronRight, Calendar, ArrowRight, Sparkles, 
-  ShieldCheck, CheckCircle2, Search, Filter 
-} from 'lucide-react';
-import { treatmentsData } from '../data/treatmentsData';
+import { ArrowLeft, ChevronRight, Calendar, ArrowRight, Search } from 'lucide-react';
+import { useSiteData } from '../context/SiteDataContext';
+import { OfferPlacementBanners } from './OfferSlots';
+import CustomSectionsRenderer from './CustomSectionsRenderer';
 
 export default function ServicesPage({ onBack, onSelectService, onBookAppointment }) {
+  const { treatments } = useSiteData();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -21,38 +21,18 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
     { id: 'general', name: 'General & Preventive' }
   ];
 
-  const categoryMap = {
-    'dental-implant': 'implants',
-    'maxillofacial-surgery': 'implants',
-    'wisdom-teeth': 'implants',
-    'root-canal': 'general',
-    'teeth-whitening': 'cosmetic',
-    'cosmetic-dentistry': 'cosmetic',
-    'dental-crowns': 'cosmetic',
-    'teeth-braces': 'ortho',
-    'aligners': 'ortho',
-    'kids-dentistry': 'general',
-    'laser-dentistry': 'general',
-    'mouth-ulcers': 'general',
-    'dental-fillings': 'general',
-    'dentures': 'implants',
-    'advanced-gum': 'general',
-    'snoring-sleep-apnea': 'general',
-    'dental-xray': 'general'
-  };
-
-  const treatmentsArray = Object.values(treatmentsData);
+  const treatmentsArray = treatments.filter((t) => t.isActive !== false);
 
   const filteredTreatments = treatmentsArray.filter((item) => {
-    const matchesCategory = activeCategory === 'all' || categoryMap[item.id] === activeCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          (item.hero?.subtitle && item.hero.subtitle.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+    const matchesSearch =
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.hero?.subtitle && item.hero.subtitle.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesCategory && matchesSearch;
   });
 
   return (
     <div className="services-page animate-fade-in" style={{ paddingBottom: '4rem' }}>
-      {/* 1. Breadcrumb Bar */}
       <div className="treatment-breadcrumb-bar">
         <div className="container breadcrumb-container">
           <div className="breadcrumb-path">
@@ -60,7 +40,7 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
               Home
             </button>
             <ChevronRight size={14} className="breadcrumb-separator" />
-            <span className="breadcrumb-current">All Dental Treatments & Services</span>
+            <span className="breadcrumb-current">All Dental Treatments &amp; Services</span>
           </div>
 
           <button onClick={onBack} className="btn-back-treatments" type="button">
@@ -70,26 +50,43 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
         </div>
       </div>
 
+      <OfferPlacementBanners placement="services" onBookOffer={onBookAppointment} />
+      <CustomSectionsRenderer targetPage="services" positionSlot="top" />
+
       <div className="container" style={{ marginTop: '2.5rem' }}>
-        {/* Header */}
         <div className="section-header" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <span className="section-tag">Clinical Specialties</span>
           <h1 className="section-title" style={{ fontSize: '2.4rem' }}>
             Comprehensive Dental Care in Gomti Nagar
           </h1>
           <p className="section-desc" style={{ maxWidth: '720px', margin: '0.8rem auto 0' }}>
-            Led by KGMU alumna Dr. Aditi Mishra. Explore our specialized services featuring modern 
+            Led by KGMU alumna Dr. Aditi Mishra. Explore our specialized services featuring modern
             technology, hospital-grade sterilization, and painless clinical techniques.
           </p>
         </div>
 
-        {/* Filter Pills & Search Bar */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem', marginBottom: '2.5rem', alignItems: 'center' }}>
-          {/* Search Input */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1.2rem',
+            marginBottom: '2.5rem',
+            alignItems: 'center'
+          }}
+        >
           <div style={{ position: 'relative', width: '100%', maxWidth: '420px' }}>
-            <Search size={18} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#999' }} />
-            <input 
-              type="text" 
+            <Search
+              size={18}
+              style={{
+                position: 'absolute',
+                left: '16px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: '#999'
+              }}
+            />
+            <input
+              type="text"
               placeholder="Search treatments (e.g. Implants, Aligners, Root Canal)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -106,7 +103,6 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
             />
           </div>
 
-          {/* Category Tabs */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', justifyContent: 'center' }}>
             {categories.map((cat) => (
               <button
@@ -131,10 +127,15 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
           </div>
         </div>
 
-        {/* Treatments Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.8rem' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gap: '1.8rem'
+          }}
+        >
           {filteredTreatments.map((item) => (
-            <div 
+            <div
               key={item.id}
               onClick={() => onSelectService(item.id)}
               style={{
@@ -158,23 +159,25 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
               }}
             >
               <div style={{ height: '180px', overflow: 'hidden', position: 'relative' }}>
-                <img 
-                  src={item.hero?.image || '/assets/treatments/dental-implant.jpg'} 
-                  alt={item.name} 
+                <img
+                  src={item.hero?.image || item.cardImage || '/assets/treatments/dental-implant.jpg'}
+                  alt={item.name}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
-                <span style={{
-                  position: 'absolute',
-                  top: '12px',
-                  left: '12px',
-                  background: 'rgba(45, 26, 18, 0.85)',
-                  color: '#ffffff',
-                  backdropFilter: 'blur(4px)',
-                  padding: '4px 12px',
-                  borderRadius: '50px',
-                  fontSize: '0.75rem',
-                  fontWeight: '600'
-                }}>
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '12px',
+                    left: '12px',
+                    background: 'rgba(45, 26, 18, 0.85)',
+                    color: '#ffffff',
+                    backdropFilter: 'blur(4px)',
+                    padding: '4px 12px',
+                    borderRadius: '50px',
+                    fontSize: '0.75rem',
+                    fontWeight: '600'
+                  }}
+                >
                   {item.shortName || item.name}
                 </span>
               </div>
@@ -183,43 +186,78 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
                 <h3 style={{ fontSize: '1.25rem', color: '#2D1A12', marginBottom: '0.6rem' }}>
                   {item.name}
                 </h3>
-                <p style={{ color: '#666', fontSize: '0.9rem', lineHeight: '1.6', marginBottom: '1.2rem', flexGrow: 1 }}>
-                  {item.hero?.subtitle || item.quote?.p1?.slice(0, 120) + '...'}
+                <p
+                  style={{
+                    color: '#666',
+                    fontSize: '0.9rem',
+                    lineHeight: '1.6',
+                    marginBottom: '1.2rem',
+                    flexGrow: 1
+                  }}
+                >
+                  {item.hero?.subtitle || item.cardFullDesc || ''}
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #F0EAE1', paddingTop: '1rem' }}>
-                  <span style={{ color: '#926B43', fontWeight: '700', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderTop: '1px solid #F0EAE1',
+                    paddingTop: '1rem'
+                  }}
+                >
+                  <span
+                    style={{
+                      color: '#926B43',
+                      fontWeight: '700',
+                      fontSize: '0.9rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
                     View Full Details <ArrowRight size={15} />
                   </span>
-                  <span style={{ fontSize: '0.8rem', color: '#888' }}>
-                    KGMU Certified
-                  </span>
+                  <span style={{ fontSize: '0.8rem', color: '#888' }}>KGMU Certified</span>
                 </div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Bottom Banner */}
-        <div style={{
-          marginTop: '4rem',
-          background: 'linear-gradient(135deg, #2D1A12 0%, #4A2E20 100%)',
-          borderRadius: '24px',
-          padding: '3rem 2rem',
-          color: '#ffffff',
-          textAlign: 'center'
-        }}>
-          <span style={{ background: 'rgba(192, 160, 112, 0.3)', color: '#FFDF9E', padding: '6px 16px', borderRadius: '50px', fontSize: '0.85rem', fontWeight: '700', display: 'inline-block', marginBottom: '1rem' }}>
+        <div
+          style={{
+            marginTop: '4rem',
+            background: 'linear-gradient(135deg, #2D1A12 0%, #4A2E20 100%)',
+            borderRadius: '24px',
+            padding: '3rem 2rem',
+            color: '#ffffff',
+            textAlign: 'center'
+          }}
+        >
+          <span
+            style={{
+              background: 'rgba(192, 160, 112, 0.3)',
+              color: '#FFDF9E',
+              padding: '6px 16px',
+              borderRadius: '50px',
+              fontSize: '0.85rem',
+              fontWeight: '700',
+              display: 'inline-block',
+              marginBottom: '1rem'
+            }}
+          >
             Personalized Treatment Plan
           </span>
           <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#ffffff' }}>
             Not Sure Which Treatment is Right for You?
           </h2>
           <p style={{ maxWidth: '600px', margin: '0 auto 1.8rem', color: '#E0D0C0', lineHeight: '1.6' }}>
-            Schedule an in-person consultation with Dr. Aditi Mishra. We will conduct a thorough 
+            Schedule an in-person consultation with Dr. Aditi Mishra. We will conduct a thorough
             examination, review digital X-rays, and provide transparent guidance.
           </p>
-          <button 
+          <button
             onClick={onBookAppointment}
             className="btn btn-primary"
             style={{ padding: '14px 28px', fontSize: '1rem' }}
@@ -229,8 +267,9 @@ export default function ServicesPage({ onBack, onSelectService, onBookAppointmen
             <span>Book Your Clinical Consultation</span>
           </button>
         </div>
-
       </div>
+
+      <CustomSectionsRenderer targetPage="services" positionSlot="before-footer" />
     </div>
   );
 }

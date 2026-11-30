@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Calendar, Menu, X, ChevronDown } from 'lucide-react';
-import { servicesNavList } from '../data/treatmentsData';
+import { useSiteData } from '../context/SiteDataContext';
 
 export default function Header({ onNavigateHome, onSelectService, activePage = 'home' }) {
+  const { siteConfig, servicesNavList } = useSiteData();
+  const headerCfg = siteConfig?.header || {};
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
@@ -34,7 +37,6 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
     }
   };
 
-  // Lock body scrolling when mobile drawer is open to prevent background from scrolling
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -51,83 +53,72 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'Home', href: '#home', page: 'home' },
-    { name: 'About Dr. Aditi', href: '#/about', page: 'about' },
-    { name: 'Services', href: '#/services', page: 'services' },
-    { name: 'Gallery', href: '#/gallery', page: 'gallery' },
-    { name: 'Testimonials', href: '#/testimonials', page: 'testimonials' },
-    { name: 'Blog', href: '#/blog', page: 'blog' },
-    { name: 'Contact', href: '#/contact', page: 'contact' },
-  ];
+  const navLinks = (headerCfg.navLinks || [
+    { name: 'Home', href: '#home', page: 'home', visible: true },
+    { name: 'About Dr. Aditi', href: '#/about', page: 'about', visible: true },
+    { name: 'Services', href: '#/services', page: 'services', visible: true },
+    { name: 'Gallery', href: '#/gallery', page: 'gallery', visible: true },
+    { name: 'Testimonials', href: '#/testimonials', page: 'testimonials', visible: true },
+    { name: 'Blog', href: '#/blog', page: 'blog', visible: true },
+    { name: 'Contact', href: '#/contact', page: 'contact', visible: true }
+  ]).filter((l) => l.visible !== false);
 
   const handleNavClick = (e, link) => {
     e.preventDefault();
     setIsMobileMenuOpen(false);
-
     if (onNavigateHome) {
       onNavigateHome(link.href);
       return;
     }
-
     const targetElement = document.querySelector(link.href);
     if (targetElement) {
       const headerOffset = 95;
       const elementPosition = targetElement.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
     }
   };
 
+  const logoSrc = headerCfg.logo || '/assets/clinic-logo.png';
+  const clinicTitle = headerCfg.clinicTitle || "Dr. Aditi's";
+  const clinicSubtitle = headerCfg.clinicSubtitle || 'Dental & Maxillofacial Clinic';
+  const phoneDisplay = headerCfg.phoneDisplay || '092084 30808';
+  const phoneHref = headerCfg.phoneHref || 'tel:09208430808';
+
   return (
     <div className={`site-header-wrapper ${isScrolled ? 'scrolled' : ''}`}>
-      {/* Main Navigation Header */}
       <header className={`site-header ${isScrolled ? 'scrolled' : ''}`}>
         <div className="container header-container">
-          {/* Mobile Hamburger Button - Prominently on LEFT SIDE */}
-          <button 
+          <button
             type="button"
-            className="mobile-hamburger-btn" 
+            className="mobile-hamburger-btn"
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Open Navigation Menu"
           >
             <Menu size={24} />
           </button>
 
-          <a 
-            href="#home" 
-            onClick={(e) => handleNavClick(e, { href: '#home' })} 
-            className="logo-area"
-          >
-            <img src="/assets/clinic-logo.png" alt="Dr. Aditi's Dental Clinic" className="header-logo" />
+          <a href="#home" onClick={(e) => handleNavClick(e, { href: '#home' })} className="logo-area">
+            <img src={logoSrc} alt={clinicTitle} className="header-logo" />
             <div className="logo-text">
-              <span className="logo-title">Dr. Aditi's</span>
-              <span className="logo-subtitle">Dental & Maxillofacial Clinic</span>
+              <span className="logo-title">{clinicTitle}</span>
+              <span className="logo-subtitle">{clinicSubtitle}</span>
             </div>
           </a>
 
-          {/* Desktop Navigation */}
           <nav className="desktop-nav">
             {navLinks.map((link) => {
               if (link.page === 'services') {
                 const isServicesActive = activePage === 'services' || activePage === 'treatment';
                 return (
-                  <div 
-                    key={link.name} 
+                  <div
+                    key={link.page || link.name}
                     className={`nav-dropdown-wrapper ${isServicesDropdownOpen ? 'open' : ''}`}
                     onMouseEnter={handleMouseEnterServices}
                     onMouseLeave={handleMouseLeaveServices}
@@ -140,18 +131,21 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
                       aria-haspopup="true"
                     >
                       <span>{link.name}</span>
-                      <ChevronDown size={14} className={`nav-dropdown-caret ${isServicesDropdownOpen ? 'rotated' : ''}`} />
+                      <ChevronDown
+                        size={14}
+                        className={`nav-dropdown-caret ${isServicesDropdownOpen ? 'rotated' : ''}`}
+                      />
                     </a>
 
                     <div className="services-dropdown-menu">
                       <div className="services-dropdown-header">
                         <span className="dropdown-header-title">Our Dental Services</span>
-                        <a 
-                          href="#/services" 
-                          onClick={(e) => handleNavClick(e, link)} 
+                        <a
+                          href="#/services"
+                          onClick={(e) => handleNavClick(e, link)}
                           className="dropdown-all-link"
                         >
-                          View All (17) →
+                          View All ({servicesNavList.length}) →
                         </a>
                       </div>
 
@@ -173,13 +167,16 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
                 );
               }
 
-              const isActive = activePage === link.page || (link.page === 'home' && (!activePage || activePage === 'home'));
+              const isActive =
+                activePage === link.page || (link.page === 'home' && (!activePage || activePage === 'home'));
               return (
                 <a
-                  key={link.name}
+                  key={link.page || link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link)}
-                  className={`nav-link ${isActive ? 'active' : ''} ${link.href === '#/blog' ? 'nav-link-blog' : ''}`}
+                  className={`nav-link ${isActive ? 'active' : ''} ${
+                    link.href === '#/blog' ? 'nav-link-blog' : ''
+                  }`}
                 >
                   <span>{link.name}</span>
                   {link.href === '#/blog' && (
@@ -190,51 +187,45 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
             })}
           </nav>
 
-          {/* Action CTAs */}
           <div className="header-actions">
-            <a href="tel:09208430808" className="btn btn-outline btn-phone">
+            <a href={phoneHref} className="btn btn-outline btn-phone">
               <Phone size={18} />
               <span>Call Now</span>
             </a>
-            <a 
-              href="#booking" 
-              onClick={(e) => handleNavClick(e, { href: '#booking' })} 
+            <a
+              href="#booking"
+              onClick={(e) => handleNavClick(e, { href: '#booking' })}
               className="btn btn-primary btn-book"
             >
               <Calendar size={18} />
-              <span>Book Appointment</span>
+              <span>{headerCfg.bookBtnText || 'Book Appointment'}</span>
             </a>
 
-            {/* Mobile Call CTA on Right */}
-            <a href="tel:09208430808" className="mobile-quick-call-btn" aria-label="Call Clinic">
+            <a href={phoneHref} className="mobile-quick-call-btn" aria-label="Call Clinic">
               <Phone size={18} />
             </a>
           </div>
         </div>
 
-        {/* Mobile Left Sidebar Drawer */}
         {isMobileMenuOpen && (
           <div className="mobile-drawer-portal">
-            {/* Backdrop: Blocks background clicks and touches */}
-            <div 
-              className="mobile-drawer-backdrop animate-fade-in" 
+            <div
+              className="mobile-drawer-backdrop animate-fade-in"
               onClick={() => setIsMobileMenuOpen(false)}
               aria-hidden="true"
             />
 
-            {/* Slide-out Left Sidebar Drawer */}
             <aside className="mobile-left-sidebar-drawer" aria-label="Mobile Navigation">
-              {/* Drawer Top Header with Logo & Close Button */}
               <div className="mobile-drawer-header">
                 <div className="drawer-logo-group">
-                  <img src="/assets/clinic-logo.png" alt="Dr. Aditi's Dental Clinic" className="drawer-logo" />
+                  <img src={logoSrc} alt={clinicTitle} className="drawer-logo" />
                   <div className="drawer-logo-text">
-                    <span className="drawer-title">Dr. Aditi's</span>
-                    <span className="drawer-sub">Dental Clinic</span>
+                    <span className="drawer-title">{clinicTitle}</span>
+                    <span className="drawer-sub">{clinicSubtitle}</span>
                   </div>
                 </div>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="drawer-close-btn"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Close Navigation Menu"
@@ -243,14 +234,13 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
                 </button>
               </div>
 
-              {/* Scrollable Drawer Body - SCROLLS FREELY WITH INERTIAL TOUCH SCROLLING */}
               <div className="mobile-drawer-scrollable-body">
                 <nav className="mobile-drawer-nav">
                   {navLinks.map((link) => {
                     if (link.page === 'services') {
                       const isServicesActive = activePage === 'services' || activePage === 'treatment';
                       return (
-                        <div key={link.name} className="mobile-nav-service-group">
+                        <div key={link.page || link.name} className="mobile-nav-service-group">
                           <div className="mobile-service-header-row">
                             <a
                               href={link.href}
@@ -265,11 +255,13 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
                               onClick={() => setIsMobileServicesOpen(!isMobileServicesOpen)}
                               aria-label="Toggle Services List"
                             >
-                              <ChevronDown size={18} className={`mobile-acc-caret ${isMobileServicesOpen ? 'rotated' : ''}`} />
+                              <ChevronDown
+                                size={18}
+                                className={`mobile-acc-caret ${isMobileServicesOpen ? 'rotated' : ''}`}
+                              />
                             </button>
                           </div>
 
-                          {/* Accordion showing all 17 services */}
                           {isMobileServicesOpen && (
                             <div className="mobile-services-accordion-list animate-fade-in">
                               {servicesNavList.map((srv) => (
@@ -289,13 +281,17 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
                       );
                     }
 
-                    const isActive = activePage === link.page || (link.page === 'home' && (!activePage || activePage === 'home'));
+                    const isActive =
+                      activePage === link.page ||
+                      (link.page === 'home' && (!activePage || activePage === 'home'));
                     return (
                       <a
-                        key={link.name}
+                        key={link.page || link.name}
                         href={link.href}
                         onClick={(e) => handleNavClick(e, link)}
-                        className={`mobile-nav-link ${isActive ? 'active' : ''} ${link.href === '#/blog' ? 'mobile-nav-link-blog' : ''}`}
+                        className={`mobile-nav-link ${isActive ? 'active' : ''} ${
+                          link.href === '#/blog' ? 'mobile-nav-link-blog' : ''
+                        }`}
                       >
                         <span>{link.name}</span>
                         {link.href === '#/blog' && (
@@ -305,15 +301,14 @@ export default function Header({ onNavigateHome, onSelectService, activePage = '
                     );
                   })}
 
-                  {/* Action buttons inside Drawer */}
                   <div className="mobile-drawer-actions">
-                    <a href="tel:09208430808" className="btn btn-outline mobile-btn btn-phone">
+                    <a href={phoneHref} className="btn btn-outline mobile-btn btn-phone">
                       <Phone size={18} />
-                      <span>Call Now: 092084 30808</span>
+                      <span>Call Now: {phoneDisplay}</span>
                     </a>
-                    <a 
-                      href="#booking" 
-                      onClick={(e) => handleNavClick(e, { href: '#booking' })} 
+                    <a
+                      href="#booking"
+                      onClick={(e) => handleNavClick(e, { href: '#booking' })}
                       className="btn btn-primary mobile-btn btn-book"
                     >
                       <Calendar size={18} />
