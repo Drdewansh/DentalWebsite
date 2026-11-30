@@ -3,7 +3,7 @@ import { Lock, Mail, Eye, EyeOff, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { api, setAdminToken } from '../../utils/api';
 
 export default function AdminLogin({ onSuccess, onExitAdmin }) {
-  const [email, setEmail] = useState('admin@draditisdental.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -55,7 +55,7 @@ export default function AdminLogin({ onSuccess, onExitAdmin }) {
                 className="adm-input with-icon"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@draditisdental.com"
+                placeholder="Enter admin email"
                 required
               />
             </div>
@@ -90,11 +90,6 @@ export default function AdminLogin({ onSuccess, onExitAdmin }) {
             {isLoading ? 'Signing in...' : 'Sign In to Admin Panel'}
           </button>
         </form>
-
-        <div className="adm-login-hint">
-          Default starter login (configured in <code>.env</code>):{' '}
-          <strong>admin@draditisdental.com</strong> / <strong>AditiDental@2026</strong>
-        </div>
       </div>
     </div>
   );
