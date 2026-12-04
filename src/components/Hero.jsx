@@ -120,12 +120,7 @@ export default function Hero() {
 
               <div className="info-divider"></div>
 
-              <a
-                href={contact.mapsLink || 'https://maps.app.goo.gl/1ye8ETHSimo9SPKZn'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="info-card-col"
-              >
+              <div className="info-card-col">
                 <div className="info-icon-badge">
                   <MapPin size={20} />
                 </div>
@@ -133,7 +128,7 @@ export default function Hero() {
                   <h4 className="info-title">Location</h4>
                   <p className="info-line">{contact.address || '2/457, Vivek Khand 2, Gomti Nagar, Lucknow'}</p>
                 </div>
-              </a>
+              </div>
             </div>
           </div>
 

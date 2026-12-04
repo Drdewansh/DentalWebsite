@@ -36,7 +36,7 @@ export const defaultSiteConfig = {
     devCredit: 'Premium Dental Care & Maxillofacial Rehabilitation.'
   },
   welcomeModal: {
-    enabled: true,
+    enabled: false,
     greetingLine1: 'Hello',
     greetingLine2: 'Welcome to',
     clinicTitle: 'Aditi Dental Clinic',
@@ -240,7 +240,7 @@ export const defaultSiteConfig = {
       "Dr. Aditi's Dental & Maxillofacial Clinic in Gomti Nagar, Lucknow led by KGMU alumna Dr. Aditi Mishra. Dental implants, crowns, braces, aligners, root canal & facial prosthetics."
   },
   sectionVisibility: {
-    showWelcomeVideo: true,
+    showWelcomeVideo: false,
     showHero: true,
     showServices: true,
     showWhyAditi: true,

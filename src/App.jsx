@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Services from './components/Services';
@@ -16,7 +16,6 @@ import ServicesPage from './components/ServicesPage';
 import GalleryPage from './components/GalleryPage';
 import TestimonialsPage from './components/TestimonialsPage';
 import ContactPage from './components/ContactPage';
-import WelcomeVideoModal from './components/WelcomeVideoModal';
 import { OfferTopBar, OfferPopupModal, OfferPlacementBanners } from './components/OfferSlots';
 import CustomSectionsRenderer from './components/CustomSectionsRenderer';
 import { useSiteData } from './context/SiteDataContext';
@@ -27,72 +26,58 @@ export default function App() {
   const { treatmentsMap, siteConfig } = useSiteData();
   const [currentPage, setCurrentPage] = useState('home');
   const [activeServiceId, setActiveServiceId] = useState(null);
+  const lastTrackedPathRef = useRef(null);
 
   const vis = siteConfig?.sectionVisibility || {};
 
   useEffect(() => {
-    const handleHashCheck = () => {
-      const hash = window.location.hash;
+    const trackPageView = () => {
+      const pagePath = window.location.pathname + (window.location.hash || '');
+      if (lastTrackedPathRef.current === pagePath) return;
+      lastTrackedPathRef.current = pagePath;
 
+      if (typeof window.gtag === 'function') {
+        window.gtag('config', 'G-V0BLS230GR', {
+          page_path: pagePath
+        });
+      }
+
+      if (Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({
+          event: 'virtual_pageview',
+          page_path: pagePath,
+          page_location: window.location.href
+        });
+      }
+    };
+
+    const resolveRoute = (hash) => {
       if (hash === '#/admin' || hash.startsWith('#/admin')) {
-        setCurrentPage('admin');
-        setActiveServiceId(null);
-        return;
+        return { page: 'admin', serviceId: null };
       }
 
       if (hash.startsWith('#/treatment/') || hash.startsWith('#/service/')) {
         const id = hash.replace('#/treatment/', '').replace('#/service/', '').trim();
         if (treatmentsMap[id]) {
-          setActiveServiceId(id);
-          setCurrentPage('treatment');
-          return;
+          return { page: 'treatment', serviceId: id };
         }
       }
 
-      if (hash === '#/about' || hash.startsWith('#/about')) {
-        setCurrentPage('about');
-        setActiveServiceId(null);
-        return;
+      const staticPages = ['about', 'services', 'gallery', 'testimonials', 'blog', 'contact'];
+      for (const pg of staticPages) {
+        if (hash === `#/${pg}` || hash.startsWith(`#/${pg}`)) {
+          return { page: pg, serviceId: null };
+        }
       }
 
-      if (hash === '#/services' || hash.startsWith('#/services')) {
-        setCurrentPage('services');
-        setActiveServiceId(null);
-        return;
-      }
+      return { page: 'home', serviceId: null };
+    };
 
-      if (hash === '#/gallery' || hash.startsWith('#/gallery')) {
-        setCurrentPage('gallery');
-        setActiveServiceId(null);
-        return;
-      }
-
-      if (hash === '#/testimonials' || hash.startsWith('#/testimonials')) {
-        setCurrentPage('testimonials');
-        setActiveServiceId(null);
-        return;
-      }
-
-      if (hash === '#/blog' || hash.startsWith('#/blog')) {
-        setCurrentPage('blog');
-        setActiveServiceId(null);
-        return;
-      }
-
-      if (hash === '#/contact' || hash.startsWith('#/contact')) {
-        setCurrentPage('contact');
-        setActiveServiceId(null);
-        return;
-      }
-
-      setCurrentPage('home');
-      setActiveServiceId(null);
-
-      if (typeof window.gtag === 'function') {
-        window.gtag('config', 'G-V0BLS230GR', {
-          page_path: window.location.pathname + (window.location.hash || '')
-        });
-      }
+    const handleHashCheck = () => {
+      const { page, serviceId } = resolveRoute(window.location.hash);
+      setCurrentPage(page);
+      setActiveServiceId(serviceId);
+      trackPageView();
     };
 
     handleHashCheck();
@@ -193,7 +178,6 @@ export default function App() {
 
   return (
     <>
-      <WelcomeVideoModal />
       <OfferTopBar onBookOffer={handleBookFromAnywhere} />
       <OfferPopupModal onBookOffer={handleBookFromAnywhere} />
       <Header
