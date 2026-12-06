@@ -16,6 +16,7 @@ import ServicesPage from './components/ServicesPage';
 import GalleryPage from './components/GalleryPage';
 import TestimonialsPage from './components/TestimonialsPage';
 import ContactPage from './components/ContactPage';
+import ThankYouPage from './components/ThankYouPage';
 import { OfferTopBar, OfferPopupModal, OfferPlacementBanners } from './components/OfferSlots';
 import CustomSectionsRenderer from './components/CustomSectionsRenderer';
 import { useSiteData } from './context/SiteDataContext';
@@ -63,7 +64,7 @@ export default function App() {
         }
       }
 
-      const staticPages = ['about', 'services', 'gallery', 'testimonials', 'blog', 'contact'];
+      const staticPages = ['about', 'services', 'gallery', 'testimonials', 'blog', 'contact', 'thank-you'];
       for (const pg of staticPages) {
         if (hash === `#/${pg}` || hash.startsWith(`#/${pg}`)) {
           return { page: pg, serviceId: null };
@@ -77,6 +78,9 @@ export default function App() {
       const { page, serviceId } = resolveRoute(window.location.hash);
       setCurrentPage(page);
       setActiveServiceId(serviceId);
+      if (page === 'thank-you') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
       trackPageView();
     };
 
@@ -114,7 +118,7 @@ export default function App() {
       return;
     }
 
-    const staticPages = ['about', 'services', 'gallery', 'testimonials', 'blog', 'contact'];
+    const staticPages = ['about', 'services', 'gallery', 'testimonials', 'blog', 'contact', 'thank-you'];
     for (const pg of staticPages) {
       if (targetHref === `#/${pg}`) {
         setActiveServiceId(null);
@@ -174,6 +178,11 @@ export default function App() {
         <AdminPanel onExitAdmin={handleBackToHome} />
       </Suspense>
     );
+  }
+
+  // Dedicated Standalone Thank You Page Route (#/thank-you) without Header/Footer
+  if (currentPage === 'thank-you') {
+    return <ThankYouPage onBackToHome={handleBackToHome} onBookAnother={handleBookFromAnywhere} />;
   }
 
   return (

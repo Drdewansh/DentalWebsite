@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { CalendarCheck, ChevronRight, RefreshCw, CheckCircle, MessageCircle } from 'lucide-react';
+import { CalendarCheck, ChevronRight } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { api } from '../utils/api';
+import { saveLastBooking } from '../utils/bookingStorage';
 
 export default function BookingForm({ sourcePage = 'website' }) {
   const { siteConfig, treatments } = useSiteData();
   const bookingCfg = siteConfig?.bookingSettings || {};
-  const waNum = siteConfig?.floatingWhatsApp?.whatsappNumber || '919208430808';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -19,7 +19,6 @@ export default function BookingForm({ sourcePage = 'website' }) {
   });
 
   const [errors, setErrors] = useState({});
-  const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -100,9 +99,11 @@ export default function BookingForm({ sourcePage = 'website' }) {
 
     const serviceLabel =
       uniqueServices.find((s) => s.value === formData.service)?.label || formData.service;
+    const timeSlotLabel =
+      timeSlots.find((t) => t.value === formData.timeSlot)?.label || formData.timeSlot;
 
     try {
-      await api.submitAppointment({
+      const response = await api.submitAppointment({
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         email: formData.email.trim(),
@@ -113,7 +114,24 @@ export default function BookingForm({ sourcePage = 'website' }) {
         notes: formData.notes.trim(),
         sourcePage
       });
-      setIsSubmitted(true);
+
+      saveLastBooking({
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        email: formData.email.trim(),
+        service: formData.service,
+        serviceLabel,
+        preferredDate: formData.date,
+        timeSlot: formData.timeSlot,
+        timeSlotLabel,
+        notes: formData.notes.trim(),
+        emailSentToPatient: Boolean(response?.emailStatus?.patientSent),
+        submittedAt: new Date().toISOString()
+      });
+
+      handleReset();
+      window.location.hash = '#/thank-you';
+      window.scrollTo({ top: 0, behavior: 'instant' });
     } catch (err) {
       setSubmitError(err.message || 'Could not submit request. Please try again or call us.');
     } finally {
@@ -131,7 +149,7 @@ export default function BookingForm({ sourcePage = 'website' }) {
       timeSlot: '10:00-14:00',
       notes: ''
     });
-    setIsSubmitted(false);
+    setErrors({});
     setSubmitError('');
   };
 
@@ -143,27 +161,18 @@ export default function BookingForm({ sourcePage = 'website' }) {
     return `${yyyy}-${mm}-${dd}`;
   };
 
-  const selectedServiceLabel =
-    uniqueServices.find((s) => s.value === formData.service)?.label || formData.service;
-
-  const waConfirmUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
-    `Hello Dr. Aditi's Clinic, I just requested an appointment:\nName: ${formData.name}\nPhone: ${formData.phone}\nTreatment: ${selectedServiceLabel}\nDate: ${formData.date} (${formData.timeSlot})`
-  )}`;
-
   return (
     <section id="booking" className="booking-section section-padding">
       <div className="container booking-container">
         <div className="booking-card animate-fade-in">
-          {!isSubmitted ? (
-            <>
-              <div className="booking-header">
-                <span className="section-tag">{bookingCfg.tag || 'Easy Scheduling'}</span>
-                <h2 className="booking-title">{bookingCfg.title || 'Book Your Appointment'}</h2>
-                <p className="booking-desc">
-                  {bookingCfg.desc ||
-                    'Fill in your details below to request a preferred consultation slot. Our clinic coordinator will call you to finalize and confirm your slot.'}
-                </p>
-              </div>
+          <div className="booking-header">
+            <span className="section-tag">{bookingCfg.tag || 'Easy Scheduling'}</span>
+            <h2 className="booking-title">{bookingCfg.title || 'Book Your Appointment'}</h2>
+            <p className="booking-desc">
+              {bookingCfg.desc ||
+                'Fill in your details below to request a preferred consultation slot. Our clinic coordinator will call you to finalize and confirm your slot.'}
+            </p>
+          </div>
 
               <form onSubmit={handleSubmit} className="booking-form">
                 <div className="form-row">
@@ -313,62 +322,6 @@ export default function BookingForm({ sourcePage = 'website' }) {
                   <ChevronRight size={16} />
                 </a>
               </div>
-            </>
-          ) : (
-            <div className="success-container animate-fade-in">
-              <div className="success-icon-wrapper">
-                <CheckCircle size={64} className="success-icon-svg" />
-              </div>
-              <h2 className="success-title">Appointment Request Sent!</h2>
-              <p className="success-desc">
-                Thank you, <strong>{formData.name}</strong>. We have received your request for a
-                <strong> {selectedServiceLabel}</strong> consultation on <strong>{formData.date}</strong>{' '}
-                during the <strong>{timeSlots.find((t) => t.value === formData.timeSlot)?.label}</strong>{' '}
-                slot.
-              </p>
-
-              <div className="success-next-steps">
-                <h4>What happens next?</h4>
-                <ol className="steps-list">
-                  <li>Your request is saved directly in Dr. Aditi&apos;s clinic desk inbox.</li>
-                  <li>
-                    We will call you at <strong>{formData.phone}</strong> to confirm the exact timing.
-                  </li>
-                  <li>You can also send a quick WhatsApp confirmation below for instant priority.</li>
-                </ol>
-              </div>
-
-              <div className="success-actions" style={{ flexWrap: 'wrap', gap: '0.8rem' }}>
-                <button onClick={handleReset} className="btn btn-outline-gold">
-                  <RefreshCw size={16} />
-                  <span>Book Another Appointment</span>
-                </button>
-                <a
-                  href={waConfirmUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary"
-                >
-                  <MessageCircle size={16} />
-                  <span>Notify via WhatsApp</span>
-                </a>
-                <a
-                  href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=Dental+Consultation+-+Dr.+Aditi&dates=${formData.date.replace(
-                    /-/g,
-                    ''
-                  )}T${formData.timeSlot === '16:00-19:00' ? '160000' : '100000'}Z/${formData.date.replace(
-                    /-/g,
-                    ''
-                  )}T${formData.timeSlot === '16:00-19:00' ? '170000' : '110000'}Z&details=Dental+or+Maxillofacial+consultation+requested+at+Dr.+Aditi's+Clinic&location=Vivek+Khand+2,+Gomti+Nagar,+Lucknow`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary"
-                >
-                  <span>Add to Google Calendar</span>
-                </a>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import {
   isMongoConnected
 } from '../db/store.js';
 import { isCloudinaryConfigured } from '../services/cloudinaryService.js';
+import { isEmailConfigured, sendAppointmentEmails } from '../services/emailService.js';
 
 const router = express.Router();
 
@@ -23,6 +24,7 @@ router.get('/health', (req, res) => {
     storageMode: getStorageMode(),
     mongoConnected: isMongoConnected(),
     cloudinaryConfigured: isCloudinaryConfigured(),
+    emailConfigured: isEmailConfigured(),
     timestamp: new Date().toISOString()
   });
 });
@@ -84,7 +86,10 @@ router.post('/appointments', async (req, res) => {
       adminNotes: ''
     });
 
-    res.status(201).json({ ok: true, appointment });
+    const siteConfig = await getSiteConfig().catch(() => null);
+    const emailStatus = await sendAppointmentEmails(appointment, siteConfig);
+
+    res.status(201).json({ ok: true, appointment, emailStatus });
   } catch (err) {
     console.error('Create appointment error:', err);
     res.status(500).json({ error: 'Failed to submit appointment request.' });
