@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Phone, Clock, MapPin } from 'lucide-react';
+import { Phone, Clock, MapPin, CalendarCheck } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 
-export default function Hero() {
+export default function Hero({ onBookAppointment }) {
   const { siteConfig } = useSiteData();
   const heroSlides =
     Array.isArray(siteConfig?.heroSlides) && siteConfig.heroSlides.length > 0
@@ -18,6 +18,18 @@ export default function Hero() {
 
   const safeIndex = currentSlideIndex < heroSlides.length ? currentSlideIndex : 0;
   const currentSlide = heroSlides[safeIndex];
+  const isSecondSlide = safeIndex === 1;
+
+  const handleBookClick = () => {
+    if (typeof onBookAppointment === 'function') {
+      onBookAppointment();
+      return;
+    }
+    const bookingEl = document.querySelector('#booking');
+    if (bookingEl) {
+      bookingEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const handleNextSlide = () => {
     if (heroSlides.length <= 1) return;
@@ -120,7 +132,7 @@ export default function Hero() {
 
               <div className="info-divider"></div>
 
-              <div className="info-card-col">
+              <div className={`info-card-col ${isSecondSlide ? 'hero-location-desktop-only' : ''}`}>
                 <div className="info-icon-badge">
                   <MapPin size={20} />
                 </div>
@@ -129,6 +141,19 @@ export default function Hero() {
                   <p className="info-line">{contact.address || '2/457, Vivek Khand 2, Gomti Nagar, Lucknow'}</p>
                 </div>
               </div>
+
+              {isSecondSlide && (
+                <div className="info-card-col hero-book-mobile-only">
+                  <button
+                    type="button"
+                    onClick={handleBookClick}
+                    className="btn btn-primary hero-mobile-book-btn"
+                  >
+                    <CalendarCheck size={18} />
+                    <span>Book Appointment</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

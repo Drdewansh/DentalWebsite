@@ -956,6 +956,10 @@ button, input, select, textarea {
   transition: var(--transition-smooth);
 }
 
+.hero-book-mobile-only {
+  display: none;
+}
+
 a.info-card-col:hover .info-icon-badge {
   transform: scale(1.08);
   background-color: #482A1D;
@@ -1293,6 +1297,20 @@ a.info-card-col:hover .info-title {
 
   .card-decor-dots {
     display: none;
+  }
+
+  .hero-location-desktop-only {
+    display: none;
+  }
+
+  .hero-book-mobile-only {
+    display: flex;
+    width: 100%;
+  }
+
+  .hero-mobile-book-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 

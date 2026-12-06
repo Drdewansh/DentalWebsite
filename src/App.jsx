@@ -246,7 +246,7 @@ export default function App() {
         <main className="site-main" style={{ flexGrow: 1 }}>
           <CustomSectionsRenderer targetPage="home" positionSlot="top" onNavigateHome={handleNavigateHome} />
           <OfferPlacementBanners placement="home-hero" onBookOffer={handleBookFromAnywhere} />
-          {vis.showHero !== false && <Hero />}
+          {vis.showHero !== false && <Hero onBookAppointment={handleBookFromAnywhere} />}
           <OfferPlacementBanners placement="home-banner" onBookOffer={handleBookFromAnywhere} />
           <CustomSectionsRenderer targetPage="home" positionSlot="after-hero" onNavigateHome={handleNavigateHome} />
           {vis.showServices !== false && <Services onSelectService={handleSelectService} />}
