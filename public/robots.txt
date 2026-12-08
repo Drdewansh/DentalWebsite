@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://draditisdental.com/sitemap.xml
+Sitemap: https://www.draditisdental.com/sitemap.xml
