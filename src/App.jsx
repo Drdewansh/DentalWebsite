@@ -20,6 +20,7 @@ import ThankYouPage from './components/ThankYouPage';
 import { OfferTopBar, OfferPopupModal, OfferPlacementBanners } from './components/OfferSlots';
 import CustomSectionsRenderer from './components/CustomSectionsRenderer';
 import { useSiteData } from './context/SiteDataContext';
+import { treatmentHref, treatmentIdAtPath, treatmentPages } from '../treatment-pages.js';
 
 const AdminPanel = lazy(() => import('./components/admin/AdminPanel'));
 
@@ -53,6 +54,9 @@ export default function App() {
     };
 
     const resolveRoute = (hash) => {
+      const cleanTreatment = treatmentIdAtPath(window.location.pathname);
+      if (cleanTreatment) return { page: 'treatment', serviceId: cleanTreatment };
+
       if (hash === '#/admin' || hash.startsWith('#/admin')) {
         return { page: 'admin', serviceId: null };
       }
@@ -75,11 +79,19 @@ export default function App() {
     };
 
     const handleHashCheck = () => {
-      const { page, serviceId } = resolveRoute(window.location.hash);
+      const hash = window.location.hash;
+      const { page, serviceId } = resolveRoute(hash);
+      if (page === 'treatment' && window.location.pathname === '/' && Object.hasOwn(treatmentPages, serviceId)) {
+        window.location.replace(treatmentHref(serviceId) + window.location.search);
+        return;
+      }
       setCurrentPage(page);
       setActiveServiceId(serviceId);
       if (page === 'thank-you') {
         window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      if (page === 'home' && hash === '#booking') {
+        requestAnimationFrame(() => document.getElementById('booking')?.scrollIntoView());
       }
       trackPageView();
     };
@@ -90,6 +102,10 @@ export default function App() {
   }, [treatmentsMap]);
 
   const handleSelectService = (id) => {
+    if (Object.hasOwn(treatmentPages, id) || treatmentIdAtPath(window.location.pathname)) {
+      window.location.assign(treatmentHref(id));
+      return;
+    }
     setActiveServiceId(id);
     setCurrentPage('treatment');
     window.location.hash = `#/treatment/${id}`;
@@ -97,6 +113,10 @@ export default function App() {
   };
 
   const handleBackToHome = () => {
+    if (treatmentIdAtPath(window.location.pathname)) {
+      window.location.assign('/');
+      return;
+    }
     setActiveServiceId(null);
     setCurrentPage('home');
     window.location.hash = '#home';
@@ -104,6 +124,11 @@ export default function App() {
   };
 
   const handleNavigateHome = (targetHref) => {
+    if (treatmentIdAtPath(window.location.pathname)) {
+      const legacyTreatment = targetHref.match(/^#\/(?:treatment|service)\/([^/]+)$/)?.[1];
+      window.location.assign(legacyTreatment ? treatmentHref(legacyTreatment) : '/' + targetHref);
+      return;
+    }
     if (targetHref === '#/admin') {
       setActiveServiceId(null);
       setCurrentPage('admin');
@@ -151,6 +176,10 @@ export default function App() {
   };
 
   const handleBookFromAnywhere = () => {
+    if (treatmentIdAtPath(window.location.pathname)) {
+      window.location.assign('/#booking');
+      return;
+    }
     setActiveServiceId(null);
     setCurrentPage('home');
     window.location.hash = '#booking';
@@ -265,6 +294,45 @@ export default function App() {
       )}
 
       <FloatingWhatsApp />
+      <MobileAppointmentActions siteConfig={siteConfig} />
+    </>
+  );
+}
+
+function MobileAppointmentActions({ siteConfig }) {
+  const phone = siteConfig?.contactSettings?.phoneHref || 'tel:+919208430808';
+  const number = (siteConfig?.floatingWhatsApp?.whatsappNumber || '919208430808').replace(/\D/g, '');
+  const message = encodeURIComponent('Hello Dr. Aditi, I would like to request a dental appointment.');
+  const showWhatsApp = siteConfig?.sectionVisibility?.showFloatingWhatsApp !== false &&
+    siteConfig?.floatingWhatsApp?.enabled !== false;
+
+  return (
+    <>
+      <style>{`
+        .dental-mobile-actions { display: none }
+        @media (max-width: 767px) {
+          body:has(.dental-mobile-actions) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)) }
+          .archer-whatsapp-system { display: none !important }
+          .dental-mobile-actions {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom));
+            background: #fff; border-top: 1px solid #dfd6cb; box-shadow: 0 -4px 16px #2d1a1210;
+          }
+          .dental-mobile-actions a {
+            flex: 1 1 auto; display: grid; place-items: center; min-height: 44px;
+            padding: .35rem .45rem; border: 1px solid #e8ddd1; border-radius: .65rem;
+            background: #fbf5ee; color: #372620; font-size: .83rem; font-weight: 700;
+            line-height: 1.2; text-align: center; text-decoration: none;
+          }
+          .dental-mobile-actions .dental-mobile-book { color: #fff; background: #12665c; border-color: #12665c }
+          .dental-mobile-actions a:focus-visible { outline: 2px solid #12665c; outline-offset: 2px }
+        }
+      `}</style>
+      <nav className="dental-mobile-actions" aria-label="Contact and appointments">
+        <a href={phone}>Call clinic</a>
+        {showWhatsApp && <a href={`https://wa.me/${number}?text=${message}`}>WhatsApp</a>}
+        {siteConfig?.sectionVisibility?.showBooking !== false && <a className="dental-mobile-book" href="/#booking">Request visit</a>}
+      </nav>
     </>
   );
 }
