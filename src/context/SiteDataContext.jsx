@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { api } from '../utils/api';
+import { treatmentIdAtPath, treatmentPages, treatmentTitle } from '../../treatment-pages.js';
 import { blogsData } from '../data/blogsData';
 import { showcaseItems as defaultShowcaseItems } from '../data/showcaseData';
 import {
@@ -48,13 +49,15 @@ export function SiteDataProvider({ children }) {
 
   // Update SEO document title & meta description live
   useEffect(() => {
-    if (siteConfig?.seo?.siteTitle) {
-      document.title = siteConfig.seo.siteTitle;
-    }
-    if (siteConfig?.seo?.metaDescription) {
+    const id = treatmentIdAtPath(window.location.pathname);
+    const treatment = id ? treatmentPages[id] : null;
+    const title = treatment ? treatmentTitle(treatment) : siteConfig?.seo?.siteTitle;
+    const description = treatment ? treatment.description : siteConfig?.seo?.metaDescription;
+    if (title) document.title = title;
+    if (description) {
       const metaEl = document.querySelector('meta[name="description"]');
       if (metaEl) {
-        metaEl.setAttribute('content', siteConfig.seo.metaDescription);
+        metaEl.setAttribute('content', description);
       }
     }
   }, [siteConfig]);
