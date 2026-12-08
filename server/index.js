@@ -8,6 +8,7 @@ import { initDatabase } from './db/store.js';
 import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
+import { treatmentIdAtPath } from '../treatment-pages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,9 +40,22 @@ app.use('/api/admin', adminRoutes);
 
 // Serve built React app in production
 if (fs.existsSync(DIST_DIR)) {
+  app.get(/^[^?#]+$/, (req, res, next) => {
+    const cleanPath = req.path.toLowerCase().replace(/\/+$/, '');
+    const treatmentId = treatmentIdAtPath(cleanPath);
+    if (!treatmentId) return next();
+    if (req.path !== cleanPath) return res.redirect(308, cleanPath + req.url.slice(req.path.length));
+    return res.sendFile(path.join(DIST_DIR, 'treatments', `${treatmentId}.html`));
+  });
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/treatments/')) return res.status(404).send('Page not found');
+    return next();
+  });
   app.use(express.static(DIST_DIR));
-  app.get(/^(?!\/api).*/, (req, res) => {
-    res.sendFile(path.join(DIST_DIR, 'index.html'));
+  app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+    res.status(404).set('X-Robots-Tag', 'noindex').send(
+      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Dr. Aditi’s Dental</title><main><h1>Page not found</h1><p><a href="/">Visit Dr. Aditi’s Dental Clinic homepage</a></p></main></html>'
+    );
   });
 }
 
