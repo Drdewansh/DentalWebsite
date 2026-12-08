@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { treatmentHref } from '../../treatment-pages.js';
 import { useSiteData } from '../context/SiteDataContext';
 
 export default function Services({ onSelectService }) {
@@ -106,16 +107,9 @@ export default function Services({ onSelectService }) {
               <div className="service-card-body">
                 <h3 className="service-card-title">{item.name}</h3>
                 <p className="service-card-desc">{item.desc}</p>
-                <button
-                  type="button"
-                  className="service-card-readmore-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCardClick(item.id);
-                  }}
-                >
+                <a href={treatmentHref(item.id)} className="service-card-readmore-btn" onClick={(e) => e.stopPropagation()}>
                   Read More
-                </button>
+                </a>
               </div>
 
               <div className="service-card-hover-overlay">
